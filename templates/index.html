@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Trolley POS</title>
+    <style>
+      /* --- PREMIUM RESPONSIVE UI CSS --- */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f6f9;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .app-container {
+        width: 100%;
+        max-width: 100%;
+        background: #ffffff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: none;
+      }
+
+      /* LIVE OFFER TICKER */
+      .ticker-wrap {
+        width: 100%;
+        overflow: hidden;
+        background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 10px 0;
+        box-sizing: border-box;
+      }
+      .ticker-text {
+        display: inline-block;
+        white-space: nowrap;
+        padding-left: 100%;
+        animation: ticker 20s linear infinite;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+      .ticker-item {
+        margin-right: 50px;
+      }
+      .highlight-offer {
+        color: #f1c40f;
+        text-shadow: 0 0 5px rgba(241, 196, 15, 0.4);
+      }
+      @keyframes ticker {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-100%, 0, 0);
+        }
+      }
+
+      /* HEADER */
+      .header {
+        background: #ffffff;
+        padding: 15px 20px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #2c3e50;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f0f2f5;
+      }
+
+      .header-controls {
+        display: flex;
+        gap: 8px;
+      }
+
+      #voice-btn {
+        background: #f39c12;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        border: none;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 4px 6px rgba(243, 156, 18, 0.2);
+        transition: all 0.3s ease;
+      }
+      #voice-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 10px rgba(243, 156, 18, 0.3);
+      }
+
+      .lang-select {
+        padding: 8px 10px;
+        border-radius: 20px;
+        border: 1px solid #e0e0e0;
+        background: #f8f9fa;
+        font-weight: 600;
+        font-size: 12px;
+        outline: none;
+        cursor: pointer;
+        color: #2c3e50;
+      }
+
+      /* --- UNIFIED MOBILE LAYOUT (CSS FLEX) --- */
+      .main-content-grid {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 15px;
+        gap: 15px;
+      }
+
+      /* BUDGET SECTION */
+      .budget-container {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 16px;
+        display: flex;
+        gap: 10px;
+      }
+      .budget-input {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+      .budget-input:focus {
+        border-color: #3498db;
+      }
+
+      .budget-btn {
+        padding: 10px 20px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .budget-btn:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+      }
+
+      #budget-display {
+        color: #8e44ad;
+        font-weight: 800;
+        font-size: 16px;
+        text-align: center;
+        display: none;
+        background: #f4ecf7;
+        padding: 10px;
+        border-radius: 12px;
+      }
+
+      /* TOTAL CARD */
+      .total-card {
+        padding: 25px 20px;
+        text-align: center;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #ffffff, #f0f2f5);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        transition: all 0.4s ease;
+        position: relative;
+        border: 1px solid #f8f9fa;
+      }
+
+      .loyalty-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        color: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        display: none;
+        white-space: nowrap;
+        letter-spacing: 0.5px;
+      }
+
+      .total-card h3 {
+        margin: 0;
+        color: #95a5a6;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .total-card h1 {
+        margin: 10px 0 0 0;
+        color: #2c3e50;
+        font-size: 54px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+
+      .progress-wrapper {
+        width: 100%;
+        height: 10px;
+        background: #ecf0f1;
+        border-radius: 10px;
+        margin-top: 20px;
+        overflow: hidden;
+        display: none;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: #2ecc71;
+        transition:
+          width 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+          background-color 0.5s ease;
+      }
+
+      /* NAVIGATION SECTION */
+      .nav-section {
+        padding: 15px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        border: 1px solid #e2e8f0;
+      }
+      .search-row {
+        display: flex;
+        gap: 8px;
+      }
+      .search-row input {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 14px;
+        outline: none;
+        background: #f8f9fa;
+      }
+      .search-row input:focus {
+        border-color: #3498db;
+        background: #fff;
+      }
+      .search-btn {
+        padding: 12px 18px;
+        background: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .search-btn:hover {
+        background: #1a252f;
+        transform: translateY(-2px);
+      }
+
+      .autocomplete-box {
+        margin-top: 5px;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        max-height: 180px;
+        overflow-y: auto;
+        display: none;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        position: absolute;
+        width: calc(100% - 60px);
+        z-index: 10;
+      }
+      .autocomplete-item {
+        padding: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f2f5;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2c3e50;
+      }
+      .autocomplete-item:hover {
+        background: #f4f6f9;
+        color: #3498db;
+      }
+      .autocomplete-item .item-aisle {
+        float: right;
+        color: #95a5a6;
+        font-size: 12px;
+        font-weight: 400;
+        background: #ecf0f1;
+        padding: 2px 8px;
+        border-radius: 10px;
+      }
+
+      .nav-result {
+        margin-top: 12px;
+        padding: 15px;
+        background: #ebf5fb;
+        border-radius: 12px;
+        display: none;
+      }
+      .nav-result .product-name {
+        font-weight: 800;
+        font-size: 16px;
+        color: #2c3e50;
+      }
+      .nav-result .aisle-info {
+        font-size: 24px;
+        font-weight: 800;
+        color: #2980b9;
+        margin: 5px 0;
+      }
+      .nav-result .section-info {
+        font-size: 13px;
+        color: #7f8c8d;
+        font-weight: 600;
+      }
+
+      .map-container {
+        margin-top: 12px;
+        text-align: center;
+        display: none;
+      }
+      .map-container canvas {
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        background: #fff;
+        width: 100%;
+        max-width: 380px;
+        height: auto;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.02);
+      }
+      .map-clear-btn {
+        margin-top: 10px;
+        padding: 8px 20px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      /* BUTTON CONTROLS */
+      .mode {
+        text-align: center;
+        font-weight: 800;
+        color: #e67e22;
+        padding: 5px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+
+      .controls button {
+        padding: 14px;
+        border: none;
+        border-radius: 14px;
+        color: white;
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .btn-add {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+      }
+      .btn-rem {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+      }
+      .btn-chk {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        grid-column: span 2;
+        font-size: 16px;
+        padding: 18px !important;
+      }
+      .btn-res {
+        background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        grid-column: span 2;
+      }
+      .controls button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        filter: brightness(1.1);
+      }
+
+      .eco-badge {
+        text-align: center;
+        color: #27ae60;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 15px;
+      }
+
+      /* RECEIPT AREA */
+      .receipt {
+        background: #f8f9fa;
+        padding: 15px;
+        overflow-y: auto;
+        max-height: 300px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+      }
+      .item {
+        padding: 12px 15px;
+        background: #ffffff;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+        border: 1px solid #f0f2f5;
+      }
+      .item.add {
+        color: #2c3e50;
+        border-left: 4px solid #2ecc71;
+      }
+      .item.remove {
+        color: #c0392b;
+        border-left: 4px solid #e74c3c;
+        text-decoration: line-through;
+        opacity: 0.7;
+      }
+
+      /* FLOATING HELP BUTTON */
+      .help-fab {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #e74c3c;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 30px;
+        font-weight: 800;
+        font-size: 14px;
+        box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+        cursor: pointer;
+        z-index: 100;
+        transition: 0.3s;
+        border: 2px solid #fff;
+      }
+      .help-fab:hover {
+        transform: scale(1.05);
+      }
+
+      .help-modal {
+        display: none;
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        background: #fff;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        z-index: 99;
+        width: 250px;
+        border: 1px solid #e2e8f0;
+        animation: popUp 0.3s ease;
+      }
+      @keyframes popUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .aisle-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .aisle-btn {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: bold;
+        color: #334155;
+        cursor: pointer;
+      }
+      .aisle-btn:hover {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+      }
+
+      /* ========================================================== */
+      /* 💻 LAPTOP/DESKTOP OVERRIDES (CSS GRID)                     */
+      /* ========================================================== */
+      @media (min-width: 850px) {
+        body {
+          background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+          padding: 30px;
+          align-items: center;
+          justify-content: center;
+        }
+        .app-container {
+          max-width: 1100px;
+          height: 90vh;
+          min-height: 600px;
+          border-radius: 24px;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          overflow: hidden;
+        }
+
+        .main-content-grid {
+          display: grid;
+          grid-template-columns: 1.2fr 1fr;
+          grid-template-rows: auto auto 1fr;
+          grid-template-areas:
+            "nav budget"
+            "nav total"
+            "receipt controls";
+          padding: 25px;
+          gap: 25px;
+          height: 100%;
+          overflow: hidden;
+        }
+
+        .nav-section {
+          grid-area: nav;
+        }
+        .budget-wrapper {
+          grid-area: budget;
+        }
+        .total-card {
+          grid-area: total;
+        }
+        .controls-wrapper {
+          grid-area: controls;
+        }
+        .receipt {
+          grid-area: receipt;
+          max-height: 100%;
+          height: 100%;
+        }
+      }
+
+      /* PRINT LAYOUT */
+      .thermal-receipt {
+        display: none;
+      }
+      @media print {
+        body,
+        html {
+          background: #f4f6f9 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          margin: 0;
+          padding: 20px;
+        }
+        .app-container,
+        .ticker-wrap,
+        .eco-badge,
+        .help-fab,
+        .help-modal {
+          display: none !important;
+        }
+        .thermal-receipt {
+          display: block !important;
+          width: 85mm;
+          margin: 0 auto;
+          background: #ffffff !important;
+          padding: 25px 20px;
+          border-radius: 16px;
+          border: 1px solid #e2e8f0;
+          font-family: "Inter", sans-serif;
+          color: #1e293b;
+        }
+        .receipt-header {
+          text-align: center;
+          border-bottom: 2px dashed #cbd5e1;
+          padding-bottom: 15px;
+          margin-bottom: 15px;
+        }
+        .receipt-header h2 {
+          margin: 0 0 5px 0;
+          color: #0f172a;
+          font-size: 26px;
+          font-weight: 800;
+          letter-spacing: -1px;
+        }
+        .receipt-header p {
+          margin: 2px 0;
+          font-size: 12px;
+          color: #64748b;
+          font-weight: 500;
+        }
+        .receipt-table-header {
+          display: flex;
+          justify-content: space-between;
+          font-weight: 700;
+          font-size: 11px;
+          color: #94a3b8;
+          border-bottom: 1px solid #f1f5f9;
+          padding-bottom: 8px;
+          margin-bottom: 10px;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        }
+        .receipt-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 8px 0;
+          font-size: 14px;
+          font-weight: 600;
+        }
+        #print-item-list .receipt-row {
+          border-bottom: 1px solid #f8fafc;
+          font-weight: 500;
+          color: #334155;
+        }
+        .receipt-summary {
+          margin-top: 10px;
+          border-top: 2px solid #f1f5f9;
+          padding-top: 10px;
+        }
+        #print-discount-row {
+          color: #ef4444 !important;
+        }
+        .total-row {
+          font-size: 18px;
+          font-weight: 800;
+          color: #0f172a;
+          margin-top: 5px;
+          border-top: 2px dashed #cbd5e1;
+          padding-top: 15px;
+        }
+        .qr-section {
+          text-align: center;
+          margin-top: 20px;
+          padding: 15px;
+          background: #f8fafc !important;
+          border-radius: 12px;
+          border: 1px solid #e2e8f0;
+        }
+        .qr-section p {
+          margin: 0 0 10px 0;
+          font-size: 13px;
+          font-weight: 700;
+          color: #334155;
+        }
+        .qr-section img {
+          border-radius: 8px;
+        }
+        .receipt-footer {
+          text-align: center;
+          margin-top: 25px;
+          font-size: 13px;
+          font-weight: 600;
+          color: #64748b;
+        }
+        .eco-badge-print {
+          margin-top: 15px;
+          padding: 12px 10px;
+          background: #ecfdf5 !important;
+          color: #10b981 !important;
+          border-radius: 8px;
+          font-size: 11px;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+        }
+        @page {
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <div class="ticker-wrap">
+        <div class="ticker-text">
+          <span class="ticker-item"
+            >🔥 Deal of the Day:
+            <span class="highlight-offer">Buy 1 Get 1 FREE</span> on Tata
+            Salt!</span
+          >
+          <span class="ticker-item"
+            >🏆 Hit ₹1500 to unlock
+            <span class="highlight-offer">Gold Member 20% OFF</span>
+            Status.</span
+          >
+          <span class="ticker-item"
+            >🍏 Fresh Apples just arrived in
+            <span class="highlight-offer">Aisle 1</span>.</span
+          >
+        </div>
+      </div>
+
+      <div class="header">
+        <span>🛒 HaloMart</span>
+        <div class="header-controls">
+          <select id="lang-select" class="lang-select" onchange="testVoice()">
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ (Kan)</option>
+            <option value="hi-IN">हिंदी (Hin)</option>
+          </select>
+          <button id="voice-btn" onclick="toggleVoice()">🔊 OFF</button>
+        </div>
+      </div>
+
+      <div class="main-content-grid">
+        <div class="nav-section">
+          <div class="search-row">
+            <input
+              type="text"
+              id="nav-search"
+              placeholder="Search products... (e.g. Green Tea)"
+              autocomplete="off"
+            />
+            <button class="search-btn" onclick="navigateSearch()">
+              Locate
+            </button>
+          </div>
+          <div style="position: relative">
+            <div class="autocomplete-box" id="autocomplete-box"></div>
+          </div>
+          <div class="nav-result" id="nav-result">
+            <div class="product-name" id="nav-product"></div>
+            <div class="aisle-info" id="nav-aisle"></div>
+            <div class="section-info" id="nav-section"></div>
+          </div>
+          <div class="map-container" id="map-container">
+            <canvas id="store-map" width="340" height="280"></canvas>
+            <div>
+              <button class="map-clear-btn" onclick="clearNav()">
+                Clear Map
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="budget-wrapper">
+          <div class="budget-container" id="budget-setup">
+            <input
+              type="number"
+              id="budget-input"
+              class="budget-input"
+              placeholder="Set Budget (₹)"
+            />
+            <button class="budget-btn" onclick="setBudget()">Set Limit</button>
+          </div>
+          <div id="budget-display"></div>
+        </div>
+
+        <div class="total-card" id="total-card-ui">
+          <div id="loyalty-badge" class="loyalty-badge">🥉 Bronze Member</div>
+          <h3 id="total-header">Total Due</h3>
+          <h1 id="total-price">₹ 0</h1>
+          <div
+            id="app-discount-text"
+            style="
+              color: #27ae60;
+              font-size: 13px;
+              font-weight: 800;
+              display: none;
+              margin-top: 8px;
+            "
+          ></div>
+          <div class="progress-wrapper" id="progress-wrapper">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="controls-wrapper">
+          <div class="mode" id="mode-text">Current Mode: SCAN TO ADD</div>
+          <div class="controls">
+            <button class="btn-add" onclick="sendCommand('A')">
+              ➕ Add Item
+            </button>
+            <button class="btn-rem" onclick="sendCommand('R')">
+              ➖ Remove
+            </button>
+            <button class="btn-chk" onclick="checkout()">
+              💳 Pay & Checkout
+            </button>
+            <button class="btn-res" onclick="sendCommand('X')">
+              🔄 Reset Cart
+            </button>
+          </div>
+          <div class="eco-badge">
+            🌱 You are saving paper by using digital billing.
+          </div>
+        </div>
+
+        <div class="receipt" id="app-receipt-box">
+          <div
+            style="
+              text-align: center;
+              color: #95a5a6;
+              font-size: 13px;
+              margin-top: 20px;
+              font-weight: 600;
+            "
+          >
+            Scan an item to begin
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-modal" id="help-modal">
+      <div style="font-weight: 800; color: #0f172a; margin-bottom: 5px">
+        Where are you?
+      </div>
+      <div style="font-size: 12px; color: #64748b">
+        Tap your nearest aisle to call staff.
+      </div>
+      <div class="aisle-grid">
+        <button class="aisle-btn" onclick="callStaff(1)">Aisle 1</button>
+        <button class="aisle-btn" onclick="callStaff(2)">Aisle 2</button>
+        <button class="aisle-btn" onclick="callStaff(3)">Aisle 3</button>
+        <button class="aisle-btn" onclick="callStaff(4)">Aisle 4</button>
+        <button class="aisle-btn" onclick="callStaff(5)">Aisle 5</button>
+        <button class="aisle-btn" onclick="callStaff(6)">Aisle 6</button>
+      </div>
+    </div>
+    <div class="help-fab" onclick="toggleHelp()">🙋‍♂️ Need Help?</div>
+
+    <div class="thermal-receipt">
+      <div class="receipt-header">
+        <h2>HaloMart</h2>
+        <p>Premium Digital Retail</p>
+        <p>GSTIN: 29AABBCC1234D1Z5</p>
+        <p id="print-date" style="margin-top: 8px; color: #94a3b8"></p>
+      </div>
+      <div class="receipt-table-header">
+        <span>Item Description</span>
+        <span>Amount</span>
+      </div>
+      <div id="print-item-list"></div>
+      <div class="receipt-summary">
+        <div class="receipt-row" style="font-size: 13px; color: #64748b">
+          <span>Gross Subtotal:</span><span id="print-subtotal">₹ 0</span>
+        </div>
+        <div
+          class="receipt-row"
+          id="print-discount-row"
+          style="font-size: 13px"
+        >
+          <span id="print-discount-label">Loyalty Discount:</span
+          ><span id="print-discount-amt">-₹ 0</span>
+        </div>
+        <div class="receipt-row total-row">
+          <span>NET PAYABLE:</span
+          ><span id="print-total" style="color: #2563eb">₹ 0</span>
+        </div>
+      </div>
+      <div class="qr-section">
+        <p>Scan to Pay via UPI</p>
+        <img id="payment-qr" src="" width="110" />
+      </div>
+      <div class="receipt-footer">
+        <p>Thank you for shopping with us!</p>
+        <div class="eco-badge-print">
+          🌱 You are saving paper by using digital billing.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let voiceEnabled = false;
+      let lastItemCount = 0;
+      let maxBudget = 0;
+      let warnedApproach = false;
+      let warnedExceed = false;
+
+      const dict = {
+        "en-IN": {
+          add: (item, total) => `Added ${item}. Total due is ${total} rupees.`,
+          rem: (item, total) =>
+            `Removed ${item}. Total due is ${total} rupees.`,
+          warn: "Warning, you are approaching your budget limit.",
+          exceed: "Budget exceeded. You can continue shopping.",
+          ready:
+            "Welcome to Halo Mart! Your smart shopping assistant is ready.",
+        },
+        "hi-IN": {
+          add: (item, total) => `${item} जोड़ा गया। कुल बिल ${total} रुपये है।`,
+          rem: (item, total) => `${item} हटाया गया। कुल बिल ${total} रुपये है।`,
+          warn: "चेतावनी, आप अपने बजट सीमा के करीब हैं।",
+          exceed: "बजट पार हो गया है। आप खरीदारी जारी रख सकते हैं।",
+          ready:
+            "हेलो मार्ट में आपका स्वागत है! आपकी स्मार्ट शॉपिंग असिस्टेंट तैयार है।",
+        },
+        "kn-IN": {
+          add: (item, total) =>
+            `${item} ಸೇರಿಸಲಾಗಿದೆ. ಒಟ್ಟು ಮೊತ್ತ ${total} ರೂಪಾಯಿ.`,
+          rem: (item, total) =>
+            `${item} ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಒಟ್ಟು ಮೊತ್ತ ${total} ರೂಪಾಯಿ.`,
+          warn: "ಎಚ್ಚರಿಕೆ, ನೀವು ನಿಮ್ಮ ಬಜೆಟ್ ಮಿತಿಯನ್ನು ತಲುಪುತ್ತಿದ್ದೀರಿ.",
+          exceed: "ಬಜೆಟ್ ಮೀರಿದೆ. ನೀವು ಶಾಪಿಂಗ್ ಮುಂದುವರಿಸಬಹುದು.",
+          ready:
+            "ಹ್ಯಾಲೋ ಮಾರ್ಟ್‌ಗೆ ಸ್ವಾಗತ! ನಿಮ್ಮ ಸ್ಮಾರ್ಟ್ ಶಾಪಿಂಗ್ ಸಹಾಯಕ ಸಿದ್ಧವಾಗಿದೆ.",
+        },
+      };
+
+      function speak(text) {
+        if (!voiceEnabled) return;
+        window.speechSynthesis.cancel();
+        let msg = new SpeechSynthesisUtterance(text);
+        let targetLang = document.getElementById("lang-select").value;
+        msg.lang = targetLang;
+        let voices = window.speechSynthesis.getVoices();
+        let regionalVoice = voices.find(
+          (v) =>
+            v.lang === targetLang ||
+            v.lang.startsWith(targetLang.split("-")[0]),
+        );
+        if (regionalVoice) msg.voice = regionalVoice;
+        msg.rate = 1.0;
+        window.speechSynthesis.speak(msg);
+      }
+
+      window.speechSynthesis.onvoiceschanged = function () {
+        window.speechSynthesis.getVoices();
+      };
+
+      function toggleVoice() {
+        voiceEnabled = !voiceEnabled;
+        let btn = document.getElementById("voice-btn");
+        btn.innerText = voiceEnabled ? "🔊 ON" : "🔊 OFF";
+        btn.style.background = voiceEnabled ? "#2ecc71" : "#f39c12";
+        if (voiceEnabled)
+          speak(dict[document.getElementById("lang-select").value].ready);
+      }
+
+      function testVoice() {
+        if (voiceEnabled)
+          speak(dict[document.getElementById("lang-select").value].ready);
+      }
+
+      function setBudget() {
+        let val = parseInt(document.getElementById("budget-input").value);
+        if (val > 0) {
+          maxBudget = val;
+          warnedApproach = false;
+          warnedExceed = false;
+          document.getElementById("budget-setup").style.display = "none";
+          document.getElementById("budget-display").style.display = "block";
+          document.getElementById("budget-display").innerText =
+            "🎯 Budget: ₹ " + maxBudget;
+          document.getElementById("progress-wrapper").style.display = "block";
+        }
+      }
+
+      function sendCommand(cmd) {
+        fetch("/command/" + cmd);
+        if (cmd === "X") resetBudgetUI();
+      }
+
+      function resetBudgetUI() {
+        maxBudget = 0;
+        warnedApproach = false;
+        warnedExceed = false;
+        lastItemCount = 0;
+        document.getElementById("budget-setup").style.display = "flex";
+        document.getElementById("budget-input").value = "";
+        document.getElementById("budget-display").style.display = "none";
+        document.getElementById("progress-wrapper").style.display = "none";
+        document.getElementById("progress-bar").style.width = "0%";
+        document.getElementById("total-card-ui").style.backgroundColor =
+          "linear-gradient(145deg, #ffffff, #f0f2f5)";
+        document.getElementById("total-card-ui").style.borderColor = "#f8f9fa";
+        document.getElementById("total-price").style.color = "#2c3e50";
+        document.getElementById("total-header").style.color = "#95a5a6";
+        document.getElementById("loyalty-badge").style.display = "none";
+        document.getElementById("app-discount-text").style.display = "none";
+        document.getElementById("app-receipt-box").innerHTML =
+          '<div style="text-align:center; color:#95a5a6; font-size: 13px; margin-top: 20px; font-weight: 600;">Scan an item to begin</div>';
+      }
+
+      function checkout() {
+        fetch("/log_checkout");
+        document.getElementById("print-date").innerText =
+          new Date().toLocaleString();
+        window.print();
+        setTimeout(() => {
+          sendCommand("X");
+          resetBudgetUI();
+        }, 3000);
+      }
+
+      function updateUI() {
+        fetch("/data")
+          .then((res) => res.json())
+          .then((data) => {
+            let currentTotal = parseInt(data.total);
+            let currentLang = document.getElementById("lang-select").value;
+
+            let loyaltyBadge = document.getElementById("loyalty-badge");
+            let discountPercent = 0;
+
+            if (currentTotal >= 1500) {
+              loyaltyBadge.style.display = "block";
+              loyaltyBadge.style.background = "#f1c40f";
+              loyaltyBadge.innerText = "🏆 Gold Member (20% OFF)";
+              discountPercent = 0.2;
+            } else if (currentTotal >= 1000) {
+              loyaltyBadge.style.display = "block";
+              loyaltyBadge.style.background = "#95a5a6";
+              loyaltyBadge.innerText = "🥈 Silver Member (10% OFF)";
+              discountPercent = 0.1;
+            } else if (currentTotal >= 500) {
+              loyaltyBadge.style.display = "block";
+              loyaltyBadge.style.background = "#d35400";
+              loyaltyBadge.innerText = "🥉 Bronze Member (5% OFF)";
+              discountPercent = 0.05;
+            } else {
+              loyaltyBadge.style.display = "none";
+              discountPercent = 0;
+            }
+
+            let discountAmount = Math.round(currentTotal * discountPercent);
+            let finalTotal = currentTotal - discountAmount;
+
+            document.getElementById("total-price").innerText =
+              "₹ " + finalTotal;
+            let discountTextEl = document.getElementById("app-discount-text");
+            if (discountAmount > 0) {
+              discountTextEl.style.display = "block";
+              discountTextEl.innerText = `Includes ₹${discountAmount} loyalty discount!`;
+            } else {
+              discountTextEl.style.display = "none";
+            }
+
+            document.getElementById("print-subtotal").innerText =
+              "₹ " + currentTotal;
+
+            if (discountAmount > 0) {
+              document.getElementById("print-discount-label").innerText =
+                `Discount (${discountPercent * 100}%):`;
+              document.getElementById("print-discount-amt").innerText =
+                "-₹ " + discountAmount;
+            } else {
+              document.getElementById("print-discount-label").innerText =
+                `Discount:`;
+              document.getElementById("print-discount-amt").innerText = "-₹ 0";
+            }
+
+            document.getElementById("print-total").innerText =
+              "₹ " + finalTotal;
+            document.getElementById("mode-text").innerText =
+              "Current Mode: " + data.mode;
+            document.getElementById("payment-qr").src =
+              "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=halomart@upi&pn=HaloMart&am=" +
+              finalTotal;
+
+            let appHtml = "";
+            let printHtml = "";
+            data.items.forEach((item) => {
+              appHtml += `<div class="item ${item.type}">${item.type === "add" ? "🛒" : "❌"} ${item.text.replace(" | ", '<span style="margin-left:auto; color:#7f8c8d;">')}</span></div>`;
+              let parts = item.text.split(" | ");
+              printHtml += `<div class="receipt-row"><span>${parts[0]} ${item.type === "remove" ? "(VOID)" : ""}</span><span>${parts[1] || ""}</span></div>`;
+            });
+            if (data.items.length > 0) {
+              document.getElementById("app-receipt-box").innerHTML = appHtml;
+            }
+            document.getElementById("print-item-list").innerHTML = printHtml;
+
+            if (maxBudget > 0) {
+              let totalCard = document.getElementById("total-card-ui");
+              let totalText = document.getElementById("total-price");
+              let totalHeader = document.getElementById("total-header");
+              let progressBar = document.getElementById("progress-bar");
+
+              let fillPercentage = (finalTotal / maxBudget) * 100;
+              if (fillPercentage > 100) fillPercentage = 100;
+              progressBar.style.width = fillPercentage + "%";
+
+              if (finalTotal <= maxBudget) warnedExceed = false;
+              if (finalTotal < maxBudget * 0.75) warnedApproach = false;
+
+              if (finalTotal > maxBudget) {
+                progressBar.style.background = "#e74c3c";
+                totalCard.style.background =
+                  "linear-gradient(145deg, #ffdddd, #ffeaea)";
+                totalCard.style.borderColor = "#e74c3c";
+                totalText.style.color = "#c0392b";
+                totalHeader.style.color = "#c0392b";
+              } else if (finalTotal >= maxBudget * 0.75) {
+                progressBar.style.background = "#f39c12";
+                totalCard.style.background =
+                  "linear-gradient(145deg, #fff3cd, #fff9e6)";
+                totalCard.style.borderColor = "#f39c12";
+                totalText.style.color = "#d35400";
+                totalHeader.style.color = "#d35400";
+              } else {
+                progressBar.style.background = "#2ecc71";
+                totalCard.style.background =
+                  "linear-gradient(145deg, #ffffff, #f0f2f5)";
+                totalCard.style.borderColor = "#f8f9fa";
+                totalText.style.color = "#2c3e50";
+                totalHeader.style.color = "#95a5a6";
+              }
+            }
+
+            let textToSpeak = "";
+            if (data.items.length > lastItemCount) {
+              let newestItem = data.items[0];
+              let itemName = newestItem.text.split(" | ")[0];
+
+              if (newestItem.type === "add")
+                textToSpeak +=
+                  dict[currentLang].add(itemName, finalTotal) + " ";
+              else
+                textToSpeak +=
+                  dict[currentLang].rem(itemName, finalTotal) + " ";
+
+              lastItemCount = data.items.length;
+
+              if (maxBudget > 0) {
+                if (finalTotal > maxBudget && !warnedExceed) {
+                  textToSpeak += dict[currentLang].exceed;
+                  warnedExceed = true;
+                } else if (
+                  finalTotal >= maxBudget * 0.75 &&
+                  finalTotal <= maxBudget &&
+                  !warnedApproach
+                ) {
+                  textToSpeak += dict[currentLang].warn;
+                  warnedApproach = true;
+                }
+              }
+            } else if (data.items.length === 0) {
+              lastItemCount = 0;
+            }
+
+            if (textToSpeak !== "") speak(textToSpeak);
+          });
+      }
+
+      let productCatalog = [];
+      function loadCatalog() {
+        fetch("/api/products")
+          .then((r) => r.json())
+          .then((data) => {
+            productCatalog = data;
+          });
+      }
+      loadCatalog();
+
+      const searchInput = document.getElementById("nav-search");
+      searchInput.addEventListener("input", function () {
+        const val = this.value.trim().toLowerCase();
+        const box = document.getElementById("autocomplete-box");
+        if (val.length < 1) {
+          box.style.display = "none";
+          return;
+        }
+        const matches = productCatalog.filter((p) =>
+          p.name.toLowerCase().includes(val),
+        );
+        if (matches.length === 0) {
+          box.style.display = "none";
+          return;
+        }
+        let html = "";
+        matches.slice(0, 6).forEach((p) => {
+          html += `<div class="autocomplete-item" onclick="selectProduct('${p.name.replace(/'/g, "\\'")}')">${p.name} <span class="item-aisle">Aisle ${p.aisle}</span></div>`;
+        });
+        box.innerHTML = html;
+        box.style.display = "block";
+      });
+
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") navigateSearch();
+      });
+
+      function selectProduct(name) {
+        document.getElementById("nav-search").value = name;
+        document.getElementById("autocomplete-box").style.display = "none";
+        navigateSearch();
+      }
+
+      function navigateSearch() {
+        const q = document.getElementById("nav-search").value.trim();
+        if (!q) return;
+        document.getElementById("autocomplete-box").style.display = "none";
+        fetch("/api/navigate?q=" + encodeURIComponent(q))
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.found) {
+              document.getElementById("nav-product").textContent = data.product;
+              document.getElementById("nav-aisle").textContent =
+                "Aisle " + data.aisle;
+              document.getElementById("nav-section").textContent =
+                data.section + "  |  \u20B9" + data.price;
+              document.getElementById("nav-result").style.display = "block";
+              document.getElementById("map-container").style.display = "block";
+              drawStoreMap(data.aisle, data.coords);
+            } else {
+              document.getElementById("nav-result").style.display = "none";
+              document.getElementById("map-container").style.display = "none";
+              alert(data.message);
+            }
+          });
+      }
+
+      function clearNav() {
+        document.getElementById("nav-search").value = "";
+        document.getElementById("nav-result").style.display = "none";
+        document.getElementById("map-container").style.display = "none";
+        document.getElementById("autocomplete-box").style.display = "none";
+      }
+
+      function drawStoreMap(highlightAisle, targetCoords) {
+        const canvas = document.getElementById("store-map");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 340, 280);
+
+        const aisles = [
+          { id: 1, x: 10, y: 25, w: 100, h: 95, label: "Beverages" },
+          { id: 2, x: 120, y: 25, w: 100, h: 95, label: "Snacks & Chips" },
+          { id: 3, x: 230, y: 25, w: 100, h: 95, label: "Breakfast" },
+          { id: 4, x: 10, y: 145, w: 100, h: 95, label: "Dairy" },
+          { id: 5, x: 120, y: 145, w: 100, h: 95, label: "Cooking" },
+          { id: 6, x: 230, y: 145, w: 100, h: 95, label: "Care" },
+        ];
+
+        ctx.strokeStyle = "#34495e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(5, 20, 330, 228);
+        ctx.fillStyle = "#2ecc71";
+        ctx.fillRect(130, 251, 80, 25);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("\u25BC ENTRANCE", 170, 268);
+
+        aisles.forEach((a) => {
+          const isHL = a.id === highlightAisle;
+          ctx.strokeStyle = "#bdc3c7";
+          ctx.lineWidth = 1.5;
+          ctx.fillStyle = isHL ? "#d6eaf8" : "#f4f6f7";
+          ctx.beginPath();
+          ctx.roundRect(a.x, a.y, a.w, a.h, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = isHL ? "#2980b9" : "#7f8c8d";
+          ctx.font = "bold 16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Aisle " + a.id, a.x + a.w / 2, a.y + 35);
+          ctx.fillStyle = isHL ? "#2980b9" : "#95a5a6";
+          ctx.font = "11px sans-serif";
+          ctx.fillText(a.label, a.x + a.w / 2, a.y + 58);
+        });
+
+        if (targetCoords) {
+          const ex = 170,
+            ey = 251;
+          const tx = targetCoords.x,
+            ty = targetCoords.y;
+          ctx.beginPath();
+          ctx.strokeStyle = "#e74c3c";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 5]);
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex, ty);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.fillStyle = "#e74c3c";
+          ctx.arc(tx, ty, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("\u2605", tx, ty + 4);
+        }
+      }
+
+      // CUSTOMER ASSISTANCE LOGIC
+      function toggleHelp() {
+        const modal = document.getElementById("help-modal");
+        modal.style.display =
+          modal.style.display === "block" ? "none" : "block";
+      }
+
+      function callStaff(aisleNum) {
+        fetch("/api/request_help", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ aisle: aisleNum }),
+        }).then(() => {
+          document.getElementById("help-modal").innerHTML = `
+            <div style="text-align:center; padding: 10px;">
+              <div style="font-size:30px; margin-bottom:10px;">🏃‍♂️</div>
+              <div style="font-weight:bold; color:#27ae60;">Staff is on the way!</div>
+              <div style="font-size:12px; color:#7f8c8d; margin-top:5px;">Please wait in Aisle ${aisleNum}.</div>
+            </div>`;
+          setTimeout(() => {
+            document.getElementById("help-modal").style.display = "none";
+          }, 5000);
+        });
+      }
+
+      setInterval(updateUI, 500);
+    </script>
+  </body>
+</html>

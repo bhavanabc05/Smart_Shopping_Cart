@@ -1,0 +1,32 @@
+[
+  {"name": "Green Tea", "aisle": 1, "section": "Beverages", "price": 70},
+  {"name": "Coffee", "aisle": 1, "section": "Beverages", "price": 120},
+  {"name": "Fruit Juice", "aisle": 1, "section": "Beverages", "price": 85},
+  {"name": "Mineral Water", "aisle": 1, "section": "Beverages", "price": 20},
+
+  {"name": "Potato Chips", "aisle": 2, "section": "Snacks & Chips", "price": 30},
+  {"name": "Cookies", "aisle": 2, "section": "Snacks & Chips", "price": 45},
+  {"name": "Mixed Nuts", "aisle": 2, "section": "Snacks & Chips", "price": 200},
+  {"name": "Chocolate Bar", "aisle": 2, "section": "Snacks & Chips", "price": 60},
+
+  {"name": "Organic Oats", "aisle": 3, "section": "Breakfast & Cereals", "price": 150},
+  {"name": "Corn Flakes", "aisle": 3, "section": "Breakfast & Cereals", "price": 110},
+  {"name": "Honey", "aisle": 3, "section": "Breakfast & Cereals", "price": 180},
+  {"name": "Muesli", "aisle": 3, "section": "Breakfast & Cereals", "price": 160},
+
+  {"name": "Milk", "aisle": 4, "section": "Dairy & Chilled", "price": 55},
+  {"name": "Yogurt", "aisle": 4, "section": "Dairy & Chilled", "price": 40},
+  {"name": "Butter", "aisle": 4, "section": "Dairy & Chilled", "price": 50},
+  {"name": "Cheese", "aisle": 4, "section": "Dairy & Chilled", "price": 90},
+
+  {"name": "Rice", "aisle": 5, "section": "Staples & Cooking", "price": 80},
+  {"name": "Cooking Oil", "aisle": 5, "section": "Staples & Cooking", "price": 160},
+  {"name": "Wheat Flour", "aisle": 5, "section": "Staples & Cooking", "price": 35},
+  {"name": "Sugar", "aisle": 5, "section": "Staples & Cooking", "price": 40},
+  {"name": "Salt", "aisle": 5, "section": "Staples & Cooking", "price": 15},
+
+  {"name": "Soap", "aisle": 6, "section": "Personal Care", "price": 35},
+  {"name": "Shampoo", "aisle": 6, "section": "Personal Care", "price": 140},
+  {"name": "Toothpaste", "aisle": 6, "section": "Personal Care", "price": 85},
+  {"name": "Detergent", "aisle": 6, "section": "Personal Care", "price": 95}
+]
